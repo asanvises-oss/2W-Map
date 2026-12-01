@@ -2,90 +2,146 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Michelin Points</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#27509b;--blue2:#1b3a73;--yel:#fce500;--bg:#f2f4f8;--ink:#14213d;--mut:#5f6880;--line:#e2e6ee;--ok:#0a7d45}
+:root{--blue:#27509b;--blue2:#1b3a73;--yel:#fce500;--bg:#f2f4f8;--ink:#14213d;--mut:#5f6880;--line:#e2e6ee;--ok:#0a7d45;--red:#b42318}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif}
-.top{background:var(--blue);color:#fff;padding:18px 18px 64px;position:relative;overflow:hidden}
-.top::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:22px solid #ffffff14}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700}.brand i{width:10px;height:22px;background:var(--yel);border-radius:2px}
-.shop{margin-top:14px;font-size:20px;font-weight:700;line-height:1.25}.code{opacity:.8;font-size:14px}
-.wrap{max-width:560px;margin:-48px auto 0;padding:0 14px 40px;position:relative}
-.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:12px;box-shadow:0 1px 3px #14213d14}
-.bal{text-align:center}.bal span{color:var(--mut);font-size:14px}.bal b{display:block;font-size:clamp(40px,12vw,52px);line-height:1.1;color:var(--blue);font-weight:700}
-.bal .sub{display:flex;justify-content:center;gap:18px;margin-top:8px;font-size:14px;color:var(--mut)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.hide{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px #14213d14}
 h2{font-size:17px;margin:0 0 10px}
+.mut{color:var(--mut);font-size:14px}
+.err{background:#fdecea;color:var(--red);padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
+.empty{text-align:center;color:var(--mut);padding:14px 0;font-size:14px}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;cursor:pointer}
+.btn{width:100%;min-height:48px;background:var(--blue);color:#fff;font-size:16px;margin-top:12px}
+.btn.sec{background:#e8edf6;color:var(--blue2)}
+.btn:disabled{opacity:.5}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+input:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.big{font-size:22px;letter-spacing:4px;text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 0 12px;font-weight:700;color:var(--blue);letter-spacing:.5px}
+.brand i{width:8px;height:20px;background:var(--yel);border-radius:2px}
+.mem{display:flex;gap:14px;align-items:center}
+.ava{width:64px;height:64px;border-radius:50%;border:3px solid var(--blue);object-fit:cover;background:#e8edf6;flex:none}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--ok);background:#dcf3e6;border-radius:99px;padding:1px 10px}
+.mem .nm{font-weight:700;font-size:17px;line-height:1.3;margin-top:2px}
+.mem .pts{font-size:14px;color:var(--mut)}.mem .pts b{font-size:22px;color:var(--blue)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips button{flex:none;min-height:40px;padding:0 16px;background:#fff;color:var(--blue);border:2px solid var(--blue);font-size:15px}
+.chips button.on{background:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rc{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px #14213d14;display:flex;flex-direction:column}
+.rc .img{aspect-ratio:1;background:linear-gradient(160deg,#eef3fc,#dfe7f6);display:flex;align-items:center;justify-content:center;position:relative}
+.rc .img img{width:100%;height:100%;object-fit:cover}
+.rc .img svg{width:58%;height:58%}
+.rc .out{position:absolute;inset:auto 8px 8px auto;background:#14213dcc;color:#fff;font-size:12px;padding:2px 8px;border-radius:99px}
+.rc .b{padding:10px 12px 12px;display:flex;flex-direction:column;flex:1}
+.rc .t{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rc .p{margin-top:auto;padding-top:6px;font-size:13px;color:var(--mut)}.rc .p b{color:var(--blue);font-size:15px}
+.bar{height:5px;background:#e8edf6;border-radius:9px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--yel)}
+.rc button{margin-top:8px;min-height:38px;background:var(--blue);color:#fff;font-size:14px}
 .r{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.r:last-child{border:0}
 .r .n{text-align:right;white-space:nowrap;font-weight:600}.r small{display:block;color:var(--mut);font-weight:400;font-size:13px}
-.mut{color:var(--mut);font-size:14px}
-.pill{font-size:12px;padding:2px 8px;border-radius:99px;background:#fff6b3;color:#6b5a00;margin-left:6px;white-space:nowrap}
-input{width:100%;font:inherit;font-size:22px;letter-spacing:4px;text-align:center;padding:12px;border:2px solid var(--line);border-radius:10px}
-input:focus{outline:none;border-color:var(--blue)}
-button{width:100%;font:inherit;font-weight:700;font-size:17px;min-height:50px;border:0;border-radius:10px;background:var(--blue);color:#fff;margin-top:12px}
-button:disabled{opacity:.5}
-.err{background:#fdecea;color:#b42318;padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
-.load{text-align:center;padding:60px 20px;color:var(--mut)}
-.hide{display:none}
-.rw{padding:12px 0;border-bottom:1px solid var(--line)}.rw:last-child{border:0}
-.rw .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.rw .nm{font-weight:600}.rw small{display:block;color:var(--mut);font-size:13px}
-.rw .pt{white-space:nowrap;font-weight:700;color:var(--blue)}
-.bar{height:6px;background:#e8edf6;border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--yel)}
-.rw button{margin-top:8px;min-height:40px;font-size:15px}
+.balc{text-align:center}.balc b{display:block;font-size:clamp(40px,12vw,52px);line-height:1.1;color:var(--blue)}
+.balc .sub{display:flex;justify-content:center;gap:18px;margin-top:6px;font-size:14px;color:var(--mut)}
 .st{font-size:12px;padding:2px 8px;border-radius:99px;background:#e8edf6;white-space:nowrap}
 .st.requested{background:#fff6b3}.st.approved,.st.shipped{background:#dbe7ff}.st.delivered{background:#dcf3e6}.st.cancelled{background:#fdecea}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.kv span{color:var(--mut)}
+.soon{text-align:center;padding:28px 10px}.soon svg{width:72px;height:72px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;color:#9aa6c0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-height:52px;border-radius:0}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--blue)}
 .sheet{position:fixed;inset:0;background:#14213d88;display:flex;align-items:flex-end;justify-content:center;z-index:9}
-.sheet>div{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:20px 18px 28px}
-.sheet.hide{display:none}
-textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:10px;min-height:80px}
-.empty{text-align:center;color:var(--mut);padding:10px 0;font-size:14px}
+.sheet>div{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet .img{aspect-ratio:16/10;border-radius:14px;background:linear-gradient(160deg,#eef3fc,#dfe7f6);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px}
+.sheet .img img{width:100%;height:100%;object-fit:cover}.sheet .img svg{width:40%;height:70%}
+.load{text-align:center;padding:80px 20px;color:var(--mut)}
 </style>
 </head>
 <body>
-<div class="top"><div class="brand"><i></i>MICHELIN Points</div><div class="shop" id="shopName">&nbsp;</div><div class="code" id="shopCode">&nbsp;</div></div>
 <div class="wrap">
-  <div id="vLoad" class="card load">กำลังโหลด...</div>
+  <div class="brand"><i></i>MICHELIN Points</div>
+  <div id="vLoad" class="load">กำลังโหลด...</div>
 
   <div id="vLink" class="card hide">
     <h2>ลงทะเบียนร้านค้า</h2>
     <form id="fPhone">
       <p class="mut">กรอกเบอร์มือถือที่ลงทะเบียนร้านไว้กับ Michelin ระบบจะส่งรหัส OTP ไปที่เบอร์นี้ ทำครั้งแรกครั้งเดียว</p>
-      <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="08xxxxxxxx" autocomplete="tel" aria-label="เบอร์มือถือ">
-      <button id="btnPhone" type="submit">ขอรหัส OTP</button>
+      <input id="phone" class="big" type="tel" inputmode="numeric" maxlength="10" placeholder="08xxxxxxxx" autocomplete="tel" aria-label="เบอร์มือถือ">
+      <button class="btn" id="btnPhone" type="submit">ขอรหัส OTP</button>
     </form>
     <form id="fOtp" class="hide">
       <p class="mut">กรอกรหัส 6 หลักที่ส่งไปที่ <b id="masked"></b> รหัสใช้ได้ 5 นาที</p>
-      <p id="testNote" class="mut hide" style="background:#fff6b3;padding:8px 10px;border-radius:8px">โหมดทดสอบ: ยังไม่ส่ง SMS จริง ดูรหัสได้ในหลังบ้าน แท็บร้านค้าและคะแนน</p>
-      <input id="otp" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" aria-label="รหัส OTP">
-      <button id="btnOtp" type="submit">ยืนยัน</button>
-      <button id="btnBack" type="button" style="background:#e8edf6;color:var(--blue2)">เปลี่ยนเบอร์ / ขอรหัสใหม่</button>
+      <p id="testNote" class="mut hide" style="background:#fff6b3;padding:8px 10px;border-radius:8px">โหมดทดสอบ: ยังไม่ส่ง SMS จริง ดูรหัสได้ในหลังบ้าน</p>
+      <input id="otp" class="big" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" aria-label="รหัส OTP">
+      <button class="btn" id="btnOtp" type="submit">ยืนยัน</button>
+      <button class="btn sec" id="btnBack" type="button">เปลี่ยนเบอร์ / ขอรหัสใหม่</button>
     </form>
     <div id="linkErr"></div>
   </div>
 
   <div id="vMain" class="hide">
-    <div class="card bal"><span id="balLbl">คะแนนคงเหลือ</span><b id="bal">0</b>
-      <div class="sub"><div>ได้รับ <strong id="earned">0</strong></div><div>ใช้ไป <strong id="redeemed">0</strong></div></div>
-      <p class="mut" style="margin:10px 0 0">คะแนนจะถูกล้างทุกสิ้นปี อัปเดตยอดซื้อเดือนละครั้ง</p></div>
-    <div class="card"><h2>ยอดซื้อรายเดือน</h2><div id="monthly"></div></div>
-    <div class="card"><h2>ประวัติคะแนน</h2><div id="hist"></div></div>
-    <div class="card"><h2>ของรางวัล</h2><div id="rewards"></div></div>
-    <div class="card"><h2>รายการแลกของฉัน</h2><div id="reds"></div></div>
+    <div class="card mem">
+      <img class="ava" id="ava" alt="">
+      <div><span class="tag">MEMBER</span><div class="nm" id="shopName"></div><div class="pts">คะแนนของคุณ <b id="bal0">0</b></div></div>
+    </div>
+
+    <section id="pRw">
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section id="pPts" class="hide">
+      <div class="card balc"><span class="mut" id="balLbl"></span><b id="bal">0</b>
+        <div class="sub"><div>ได้รับ <strong id="earned">0</strong></div><div>ใช้ไป <strong id="redeemed">0</strong></div></div>
+        <p class="mut" style="margin:8px 0 0">คะแนนล้างทุกสิ้นปี · อัปเดตยอดซื้อเดือนละครั้ง</p></div>
+      <div class="card"><h2>ยอดซื้อรายเดือน</h2><div id="monthly"></div></div>
+      <div class="card"><h2>ประวัติคะแนน</h2><div id="hist"></div></div>
+    </section>
+
+    <section id="pMs" class="hide">
+      <div class="card soon">
+        <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="#dbe3f2" stroke-width="8"/><circle cx="36" cy="36" r="18" fill="none" stroke="#27509b" stroke-width="8"/><circle cx="36" cy="36" r="6" fill="#fce500"/></svg>
+        <h2 style="margin-top:10px">มิชชั่นกำลังจะมา</h2>
+        <p class="mut">สะสมยอดซื้อถึงเป้ารับคะแนนพิเศษ และช่วงโปรโมชันคะแนนคูณ จะแสดงที่หน้านี้</p>
+      </div>
+    </section>
+
+    <section id="pMe" class="hide">
+      <div class="card"><h2>ข้อมูลร้าน</h2><div class="kv" id="kv"></div></div>
+      <div class="card"><h2>รายการแลกของฉัน</h2><div id="reds"></div></div>
+    </section>
   </div>
 </div>
 
+<nav id="nav" class="hide">
+  <button data-p="pRw" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-2-4-7-4-6-1 .6 1.6 6 1 6 1Zm0 0c2-4 7-4 6-1-.6 1.6-6 1-6 1Z"/></svg>แลกของรางวัล</button>
+  <button data-p="pPts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>คะแนน/ยอดซื้อ</button>
+  <button data-p="pMs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>มิชชั่น</button>
+  <button data-p="pMe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>โปรไฟล์</button>
+</nav>
+
 <div id="sheet" class="sheet hide" role="dialog" aria-modal="true"><div>
-  <h2 id="shTitle"></h2>
-  <p class="mut" id="shSub"></p>
-  <label class="mut" for="shipTo">ที่อยู่จัดส่ง / หมายเหตุ (ถ้าไม่กรอก ทีมงานจะติดต่อกลับตามเบอร์ที่ลงทะเบียน)</label>
-  <textarea id="shipTo" maxlength="500"></textarea>
+  <div class="img" id="shImg"></div>
+  <h2 id="shTitle" style="font-size:20px"></h2>
+  <p class="mut" id="shDesc" style="margin:0 0 8px"></p>
+  <div class="r"><div>ใช้คะแนน</div><div class="n" id="shPts"></div></div>
+  <div class="r"><div>คะแนนของคุณ</div><div class="n" id="shBal"></div></div>
+  <div id="shForm">
+    <label class="mut" for="shipTo" style="display:block;margin-top:10px">ที่อยู่จัดส่ง / หมายเหตุ (ไม่กรอกก็ได้ ทีมงานจะติดต่อตามเบอร์ที่ลงทะเบียน)</label>
+    <textarea id="shipTo" maxlength="500" rows="3"></textarea>
+  </div>
   <div id="shErr"></div>
-  <button id="shOk">ยืนยันแลกของรางวัล</button>
-  <button id="shCancel" type="button" style="background:#e8edf6;color:var(--blue2)">ยกเลิก</button>
+  <button class="btn" id="shOk">ยืนยันแลกของรางวัล</button>
+  <button class="btn sec" id="shCancel" type="button">ปิด</button>
 </div></div>
+
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 {
@@ -97,7 +153,29 @@ const fmt = n => Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits:
 const TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const mLabel = m => { const [y, mo] = m.split('-'); return `${TH[+mo - 1]} ${+y + 543}`; };
 const TYPE = { purchase: 'คะแนนจากยอดซื้อ', retro_purchase: 'คะแนนย้อนหลัง (ก่อนลงทะเบียน)', boost: 'คะแนนพิเศษ (Boost)', milestone: 'โบนัสถึงเป้า', redeem: 'แลกของรางวัล', redeem_refund: 'คืนคะแนน', adjust: 'ปรับคะแนน' };
-const view = v => ['vLoad', 'vLink', 'vMain'].forEach(x => $(x).classList.toggle('hide', x !== v));
+const ST = { requested: 'รอดำเนินการ', approved: 'อนุมัติแล้ว', shipped: 'จัดส่งแล้ว', delivered: 'ได้รับแล้ว', cancelled: 'ยกเลิก (คืนคะแนนแล้ว)' };
+let cur = null, pick = null, cat = 'ทั้งหมด', reqId = null;
+
+// ภาพประกอบสำรอง เมื่อยังไม่ได้อัปโหลดรูปจริงในหลังบ้าน
+function art(w) {
+  const n = (w.name || '').toLowerCase(), c = (w.category || '').toLowerCase();
+  if (n.includes('watch')) return '<svg viewBox="0 0 60 60"><rect x="22" y="4" width="16" height="12" rx="3" fill="#9fb3d9"/><rect x="22" y="44" width="16" height="12" rx="3" fill="#9fb3d9"/><rect x="14" y="13" width="32" height="34" rx="9" fill="#27509b"/><rect x="18" y="17" width="24" height="26" rx="6" fill="#0f1e3d"/><path d="M30 24v7l5 3" stroke="#fce500" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+  if (n.includes('airpods')) return '<svg viewBox="0 0 60 60"><rect x="10" y="18" width="40" height="30" rx="12" fill="#fff" stroke="#9fb3d9" stroke-width="2"/><path d="M10 28h40" stroke="#9fb3d9" stroke-width="2"/><circle cx="30" cy="38" r="2" fill="#9fb3d9"/></svg>';
+  if (n.includes('macbook')) return '<svg viewBox="0 0 60 60"><rect x="12" y="14" width="36" height="24" rx="3" fill="#27509b"/><rect x="15" y="17" width="30" height="18" rx="1" fill="#0f1e3d"/><path d="M6 42h48l-3 4H9z" fill="#9fb3d9"/></svg>';
+  if (n.includes('ipad')) return '<svg viewBox="0 0 60 60"><rect x="12" y="6" width="36" height="48" rx="5" fill="#27509b"/><rect x="15" y="10" width="30" height="40" rx="2" fill="#0f1e3d"/><path d="M19 40l8-9 6 6 4-4 6 7" stroke="#fce500" stroke-width="2" fill="none"/></svg>';
+  if (n.includes('iphone')) return '<svg viewBox="0 0 60 60"><rect x="18" y="4" width="24" height="52" rx="6" fill="#27509b"/><rect x="21" y="8" width="18" height="44" rx="3" fill="#0f1e3d"/><rect x="26" y="9" width="8" height="2.5" rx="1.2" fill="#27509b"/></svg>';
+  if (c.includes('น้ำมัน') || n.includes('น้ำมัน')) return '<svg viewBox="0 0 60 60"><rect x="6" y="14" width="48" height="32" rx="5" fill="#27509b"/><rect x="6" y="20" width="48" height="6" fill="#0f1e3d"/><rect x="34" y="31" width="14" height="10" rx="2" fill="#fce500"/><path d="M14 36h12" stroke="#9fb3d9" stroke-width="3" stroke-linecap="round"/></svg>';
+  return '<svg viewBox="0 0 60 60"><rect x="10" y="22" width="40" height="30" rx="4" fill="#27509b"/><rect x="6" y="16" width="48" height="10" rx="3" fill="#3d68b8"/><rect x="27" y="16" width="6" height="36" fill="#fce500"/></svg>';
+}
+const pic = w => w.image_url ? `<img src="${esc(w.image_url)}" alt="${esc(w.name)}" loading="lazy">` : art(w);
+
+const view = v => { ['vLoad', 'vLink', 'vMain'].forEach(x => $(x).classList.toggle('hide', x !== v)); $('nav').classList.toggle('hide', v !== 'vMain'); };
+function page(p) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  ['pRw', 'pPts', 'pMs', 'pMe'].forEach(x => $(x).classList.toggle('hide', x !== p));
+  window.scrollTo(0, 0);
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) page(b.dataset.p); });
 
 async function call(action, extra = {}) {
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, id_token: liff.getIDToken(), ...extra }) });
@@ -107,39 +185,61 @@ async function call(action, extra = {}) {
   return d;
 }
 
+function renderGrid() {
+  const d = cur, list = d.rewards.filter(w => cat === 'ทั้งหมด' || (w.category || 'อื่นๆ') === cat);
+  $('grid').innerHTML = list.length ? list.map(w => {
+    const ok = d.balance >= w.points_cost, out = w.stock !== null && w.stock <= 0, pct = Math.min(100, Math.round(d.balance / w.points_cost * 100));
+    return `<div class="rc"><div class="img">${pic(w)}${out ? '<span class="out">หมดชั่วคราว</span>' : ''}</div><div class="b">
+      <div class="t">${esc(w.name)}</div>
+      <div class="p">ใช้ <b>${fmt(w.points_cost)}</b> คะแนน${ok || out ? '' : `<div class="bar"><i style="width:${pct}%"></i></div>`}</div>
+      <button data-id="${w.id}">${ok && !out ? 'แลกเลย' : 'ดูรายละเอียด'}</button></div></div>`;
+  }).join('') : '<div class="empty" style="grid-column:1/-1">ยังไม่มีของรางวัลในหมวดนี้</div>';
+}
+
 function render(d) {
-  if (!d.linked) { $('shopName').textContent = 'สวัสดี ' + (d.profile?.name || ''); $('shopCode').textContent = 'ยังไม่ได้ลงทะเบียนร้าน'; view('vLink'); return; }
-  $('shopName').textContent = d.shop.shop_name; $('shopCode').textContent = 'รหัสลูกค้า ' + d.shop.customer_code;
+  if (!d.linked) { view('vLink'); return; }
+  cur = d;
+  $('ava').src = d.profile?.picture || ''; $('ava').classList.toggle('hide', !d.profile?.picture);
+  $('shopName').textContent = d.shop.shop_name;
+  $('bal0').textContent = fmt(d.balance);
+  const cats = ['ทั้งหมด', ...new Set(d.rewards.map(w => w.category || 'อื่นๆ'))];
+  if (!cats.includes(cat)) cat = 'ทั้งหมด';
+  $('chips').innerHTML = cats.map(c => `<button data-c="${esc(c)}" class="${c === cat ? 'on' : ''}">${esc(c)}</button>`).join('');
+  renderGrid();
   $('balLbl').textContent = `คะแนนคงเหลือ ปี ${d.year + 543}`;
   $('bal').textContent = fmt(d.balance); $('earned').textContent = fmt(d.earned); $('redeemed').textContent = fmt(d.redeemed);
   $('monthly').innerHTML = d.monthly.length ? d.monthly.map(m => `<div class="r"><div>${esc(mLabel(m.month))}</div><div class="n">${fmt(m.qty)} เส้น<small>${fmt(m.value)} บาท</small></div></div>`).join('') : '<div class="empty">ยังไม่มียอดซื้อ</div>';
-  $('hist').innerHTML = d.history.length ? d.history.map(h => `<div class="r"><div>${esc(TYPE[h.type] || h.type)}${h.month ? ` <small>${esc(mLabel(h.month))}</small>` : ''}</div><div class="n" style="color:${h.points < 0 ? '#b42318' : 'var(--ok)'}">${h.points > 0 ? '+' : ''}${fmt(h.points)}</div></div>`).join('') : '<div class="empty">ยังไม่มีคะแนนในปีนี้</div>';
-  cur = d;
-  $('rewards').innerHTML = d.rewards.length ? d.rewards.map(w => {
-    const pct = Math.min(100, Math.round(d.balance / w.points_cost * 100)), ok = d.balance >= w.points_cost, out = w.stock !== null && w.stock <= 0;
-    return `<div class="rw"><div class="h"><div><span class="nm">${esc(w.name)}</span><small>${esc(w.description || '')}${w.value_thb ? ` · มูลค่า ${fmt(w.value_thb)} บาท` : ''}</small></div><div class="pt">${fmt(w.points_cost)}</div></div>
-      ${out ? '<small>ของหมดชั่วคราว</small>' : ok ? (d.can_redeem ? `<button class="redeem" data-id="${w.id}">แลกเลย</button>` : '<small>บัญชีนี้ไม่มีสิทธิ์แลก</small>') : `<div class="bar"><i style="width:${pct}%"></i></div><small>ขาดอีก ${fmt(w.points_cost - d.balance)} คะแนน</small>`}</div>`;
-  }).join('') : '<div class="empty">ยังไม่มีของรางวัล</div>';
-  const ST = { requested: 'รอดำเนินการ', approved: 'อนุมัติแล้ว', shipped: 'จัดส่งแล้ว', delivered: 'ได้รับแล้ว', cancelled: 'ยกเลิก (คืนคะแนนแล้ว)' };
+  $('hist').innerHTML = d.history.length ? d.history.map(h => `<div class="r"><div>${esc(TYPE[h.type] || h.type)}${h.month ? `<small>${esc(mLabel(h.month))}</small>` : ''}</div><div class="n" style="color:${h.points < 0 ? 'var(--red)' : 'var(--ok)'}">${h.points > 0 ? '+' : ''}${fmt(h.points)}</div></div>`).join('') : '<div class="empty">ยังไม่มีคะแนนในปีนี้</div>';
+  const kv = [['ร้าน', d.shop.shop_name], ['รหัสลูกค้า', d.shop.customer_code], ['เบอร์มือถือ', d.shop.phone || '-'], ['บัญชี LINE', d.profile?.name || '-'],
+    ['ลงทะเบียนเมื่อ', d.shop.registered_at ? new Date(d.shop.registered_at).toLocaleDateString('th-TH', { dateStyle: 'long' }) : '-']];
+  $('kv').innerHTML = kv.map(([k, v]) => `<span>${esc(k)}</span><div>${esc(v)}</div>`).join('');
   $('reds').innerHTML = d.redemptions.length ? d.redemptions.map(r => `<div class="r"><div>${esc(r.name)}<small>${esc(new Date(r.at).toLocaleDateString('th-TH'))} · ${fmt(r.points)} คะแนน</small></div><div><span class="st ${esc(r.status)}">${esc(ST[r.status] || r.status)}</span></div></div>`).join('') : '<div class="empty">ยังไม่เคยแลกของรางวัล</div>';
   view('vMain');
 }
 
-let reqId = null, cur = null, pick = null;
-$('rewards').addEventListener('click', e => {
-  const b = e.target.closest('.redeem'); if (!b) return;
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('on', x === b)); renderGrid(); });
+
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
   pick = cur.rewards.find(w => String(w.id) === b.dataset.id); if (!pick) return;
-  $('shTitle').textContent = 'แลก ' + pick.name;
-  $('shSub').textContent = `ใช้ ${fmt(pick.points_cost)} คะแนน · คงเหลือหลังแลก ${fmt(cur.balance - pick.points_cost)} คะแนน`;
-  $('shErr').innerHTML = ''; $('sheet').classList.remove('hide');
+  const ok = cur.balance >= pick.points_cost, out = pick.stock !== null && pick.stock <= 0;
+  $('shImg').innerHTML = pic(pick); $('shTitle').textContent = pick.name;
+  $('shDesc').textContent = [pick.description, pick.value_thb ? `มูลค่า ${fmt(pick.value_thb)} บาท` : ''].filter(Boolean).join(' · ');
+  $('shPts').textContent = fmt(pick.points_cost) + ' คะแนน'; $('shBal').textContent = fmt(cur.balance) + ' คะแนน';
+  const can = ok && !out && cur.can_redeem;
+  $('shForm').classList.toggle('hide', !can); $('shOk').classList.toggle('hide', !can);
+  $('shErr').innerHTML = can ? '' : `<div class="err">${out ? 'ของรางวัลหมดชั่วคราว' : !ok ? `คะแนนยังไม่พอ ขาดอีก ${fmt(pick.points_cost - cur.balance)} คะแนน` : 'บัญชีนี้ไม่มีสิทธิ์แลกของรางวัล'}</div>`;
+  $('sheet').classList.remove('hide');
 });
 $('shCancel').addEventListener('click', () => $('sheet').classList.add('hide'));
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').classList.add('hide'); });
 $('shOk').addEventListener('click', async () => {
   const b = $('shOk'); b.disabled = true; b.textContent = 'กำลังแลก...'; $('shErr').innerHTML = '';
-  try { const d = await call('redeem', { reward_id: pick.id, ship_to: $('shipTo').value }); $('sheet').classList.add('hide'); $('shipTo').value = ''; render(d); $('reds').scrollIntoView({ behavior: 'smooth' }); }
+  try { const d = await call('redeem', { reward_id: pick.id, ship_to: $('shipTo').value }); $('sheet').classList.add('hide'); $('shipTo').value = ''; render(d); page('pMe'); }
   catch (err) { if (err.message !== 'relogin') $('shErr').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
   b.disabled = false; b.textContent = 'ยืนยันแลกของรางวัล';
 });
+
 const errBox = t => { $('linkErr').innerHTML = t ? `<div class="err">${esc(t)}</div>` : ''; };
 const digits = (id, n) => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, n); });
 digits('phone', 10); digits('otp', 6);
