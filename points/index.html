@@ -72,6 +72,9 @@ nav button.on{color:var(--blue)}
 .sheet>div{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 .sheet .img{aspect-ratio:16/10;border-radius:14px;background:linear-gradient(160deg,#eef3fc,#dfe7f6);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px}
 .sheet .img img{width:100%;height:100%;object-fit:cover}.sheet .img svg{width:40%;height:70%}
+.qty{display:flex;align-items:center;gap:14px}.qty button{width:40px;height:40px;background:#e8edf6;color:var(--blue2);font-size:22px;line-height:1}.qty b{min-width:24px;text-align:center;font-size:18px}
+.addr{background:#f6f8fc;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.rc .lim{font-size:12px;color:var(--mut)}
 .load{text-align:center;padding:80px 20px;color:var(--mut)}
 </style>
 </head>
@@ -122,7 +125,7 @@ nav button.on{color:var(--blue)}
     </section>
 
     <section id="pMe" class="hide">
-      <div class="card"><h2>ข้อมูลร้าน</h2><div class="kv" id="kv"></div></div>
+      <div class="card"><h2>ข้อมูลร้าน</h2><div class="kv" id="kv"></div><p class="mut" style="margin:10px 0 0">ต้องการแก้ไขข้อมูลหรือที่อยู่ร้าน กรุณาติดต่อเซลส์ Michelin</p></div>
       <div class="card"><h2>รายการแลกของฉัน</h2><div id="reds"></div></div>
     </section>
   </div>
@@ -141,9 +144,13 @@ nav button.on{color:var(--blue)}
   <p class="mut" id="shDesc" style="margin:0 0 8px"></p>
   <div class="r"><div>ใช้คะแนน</div><div class="n" id="shPts"></div></div>
   <div class="r"><div>คะแนนของคุณ</div><div class="n" id="shBal"></div></div>
+  <div id="shInfo" class="mut" style="margin-top:6px"></div>
   <div id="shForm">
-    <label class="mut" for="shipTo" style="display:block;margin-top:10px">ที่อยู่จัดส่ง / หมายเหตุ (ไม่กรอกก็ได้ ทีมงานจะติดต่อตามเบอร์ที่ลงทะเบียน)</label>
-    <textarea id="shipTo" maxlength="500" rows="3"></textarea>
+    <div class="r" style="align-items:center"><div>จำนวน</div><div class="qty"><button type="button" id="qMinus" aria-label="ลด">−</button><b id="qVal">1</b><button type="button" id="qPlus" aria-label="เพิ่ม">+</button></div></div>
+    <div class="r"><div>ใช้คะแนนรวม</div><div class="n" id="shTotal"></div></div>
+    <div class="addr"><div class="mut">จัดส่งไปที่อยู่ร้าน</div><div id="shAddr"></div></div>
+    <label class="mut" for="shipNote" style="display:block;margin-top:10px">หมายเหตุถึงทีมงาน (ถ้ามี)</label>
+    <input id="shipNote" maxlength="300" placeholder="เช่น ส่งช่วงบ่าย, ฝากไว้กับลูกน้องได้">
   </div>
   <div id="shErr"></div>
   <button class="btn" id="shOk">ยืนยันแลกของรางวัล</button>
@@ -159,6 +166,7 @@ const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 });
 const TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const dLabel = d => { const [y, m, dd] = d.split('-'); return `${+dd} ${TH[+m - 1]} ${+y + 543}`; };
 const mLabel = m => { const [y, mo] = m.split('-'); return `${TH[+mo - 1]} ${+y + 543}`; };
 const TYPE = { purchase: 'คะแนนจากยอดซื้อ', retro_purchase: 'คะแนนย้อนหลัง (ก่อนลงทะเบียน)', boost: 'คะแนนพิเศษ (Boost)', milestone: 'โบนัสถึงเป้า', redeem: 'แลกของรางวัล', redeem_refund: 'คืนคะแนน', adjust: 'ปรับคะแนน' };
 const GRP = { STD: ['Standard Commuting', 800], PREMIUM: ['Premium Commuting', 1500], LEISURE: ['Leisure', 4000] };
@@ -177,6 +185,8 @@ function renderMissions(list) {
   const first = document.querySelector('#ms .nd.nx'); if (first) first.parentElement.scrollLeft = first.offsetLeft - 40;
 }
 const ST = { requested: 'รอดำเนินการ', approved: 'อนุมัติแล้ว', shipped: 'จัดส่งแล้ว', delivered: 'ได้รับแล้ว', cancelled: 'ยกเลิก (คืนคะแนนแล้ว)' };
+let qty = 1, qMax = 1;
+function setQty(n) { qty = Math.max(1, Math.min(qMax || 1, n)); $('qVal').textContent = qty; $('shTotal').textContent = fmt(pick.points_cost * qty) + ' คะแนน'; $('qMinus').disabled = qty <= 1; $('qPlus').disabled = qty >= qMax; }
 let cur = null, pick = null, cat = 'ทั้งหมด', reqId = null;
 
 // ภาพประกอบสำรอง เมื่อยังไม่ได้อัปโหลดรูปจริงในหลังบ้าน
@@ -216,7 +226,8 @@ function renderGrid() {
     return `<div class="rc"><div class="img">${pic(w)}${out ? '<span class="out">หมดชั่วคราว</span>' : ''}</div><div class="b">
       <div class="t">${esc(w.name)}</div>
       <div class="p">ใช้ <b>${fmt(w.points_cost)}</b> คะแนน${ok || out ? '' : `<div class="bar"><i style="width:${pct}%"></i></div>`}</div>
-      <button data-id="${w.id}">${ok && !out ? 'แลกเลย' : 'ดูรายละเอียด'}</button></div></div>`;
+      ${w.ends_on ? `<div class="lim">แลกได้ถึง ${esc(dLabel(w.ends_on))}</div>` : ''}
+      <button data-id="${w.id}">${ok && !out && !w.expired ? 'แลกเลย' : 'ดูรายละเอียด'}</button></div></div>`;
   }).join('') : '<div class="empty" style="grid-column:1/-1">ยังไม่มีของรางวัลในหมวดนี้</div>';
 }
 
@@ -235,9 +246,9 @@ function render(d) {
   $('monthly').innerHTML = d.monthly.length ? d.monthly.map(m => `<div class="r"><div>${esc(mLabel(m.month))}</div><div class="n">${fmt(m.qty)} เส้น<small>${fmt(m.value)} บาท</small></div></div>`).join('') : '<div class="empty">ยังไม่มียอดซื้อ</div>';
   $('hist').innerHTML = d.history.length ? d.history.map(h => `<div class="r"><div>${esc(TYPE[h.type] || h.type)}${h.month ? `<small>${esc(mLabel(h.month))}</small>` : ''}</div><div class="n" style="color:${h.points < 0 ? 'var(--red)' : 'var(--ok)'}">${h.points > 0 ? '+' : ''}${fmt(h.points)}</div></div>`).join('') : '<div class="empty">ยังไม่มีคะแนนในปีนี้</div>';
   const kv = [['ร้าน', d.shop.shop_name], ['รหัสลูกค้า', d.shop.customer_code], ['เบอร์มือถือ', d.shop.phone || '-'], ['บัญชี LINE', d.profile?.name || '-'],
-    ['ลงทะเบียนเมื่อ', d.shop.registered_at ? new Date(d.shop.registered_at).toLocaleDateString('th-TH', { dateStyle: 'long' }) : '-']];
+    ['ที่อยู่จัดส่ง', d.shop.address || 'ยังไม่มี (ติดต่อเซลส์)'], ['ลงทะเบียนเมื่อ', d.shop.registered_at ? new Date(d.shop.registered_at).toLocaleDateString('th-TH', { dateStyle: 'long' }) : '-']];
   $('kv').innerHTML = kv.map(([k, v]) => `<span>${esc(k)}</span><div>${esc(v)}</div>`).join('');
-  $('reds').innerHTML = d.redemptions.length ? d.redemptions.map(r => `<div class="r"><div>${esc(r.name)}<small>${esc(new Date(r.at).toLocaleDateString('th-TH'))} · ${fmt(r.points)} คะแนน</small></div><div><span class="st ${esc(r.status)}">${esc(ST[r.status] || r.status)}</span></div></div>`).join('') : '<div class="empty">ยังไม่เคยแลกของรางวัล</div>';
+  $('reds').innerHTML = d.redemptions.length ? d.redemptions.map(r => `<div class="r"><div>${esc(r.name)}${r.qty > 1 ? ' x' + r.qty : ''}<small>${esc(new Date(r.at).toLocaleDateString('th-TH'))} · ${fmt(r.points)} คะแนน</small></div><div><span class="st ${esc(r.status)}">${esc(ST[r.status] || r.status)}</span></div></div>`).join('') : '<div class="empty">ยังไม่เคยแลกของรางวัล</div>';
   renderMissions(d.missions);
   view('vMain');
 }
@@ -247,20 +258,30 @@ $('chips').addEventListener('click', e => { const b = e.target.closest('button')
 $('grid').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   pick = cur.rewards.find(w => String(w.id) === b.dataset.id); if (!pick) return;
-  const ok = cur.balance >= pick.points_cost, out = pick.stock !== null && pick.stock <= 0;
+  const out = pick.stock !== null && pick.stock <= 0, left = pick.max_per_shop ? pick.max_per_shop - pick.used : Infinity;
+  qMax = Math.max(0, Math.min(pick.max_per_order || 1, pick.stock ?? Infinity, left, Math.floor(cur.balance / pick.points_cost)));
+  qty = 1;
   $('shImg').innerHTML = pic(pick); $('shTitle').textContent = pick.name;
   $('shDesc').textContent = [pick.description, pick.value_thb ? `มูลค่า ${fmt(pick.value_thb)} บาท` : ''].filter(Boolean).join(' · ');
-  $('shPts').textContent = fmt(pick.points_cost) + ' คะแนน'; $('shBal').textContent = fmt(cur.balance) + ' คะแนน';
-  const can = ok && !out && cur.can_redeem;
-  $('shForm').classList.toggle('hide', !can); $('shOk').classList.toggle('hide', !can);
-  $('shErr').innerHTML = can ? '' : `<div class="err">${out ? 'ของรางวัลหมดชั่วคราว' : !ok ? `คะแนนยังไม่พอ ขาดอีก ${fmt(pick.points_cost - cur.balance)} คะแนน` : 'บัญชีนี้ไม่มีสิทธิ์แลกของรางวัล'}</div>`;
+  $('shPts').textContent = fmt(pick.points_cost) + ' คะแนน/ชิ้น'; $('shBal').textContent = fmt(cur.balance) + ' คะแนน';
+  $('shInfo').textContent = [pick.ends_on && `แลกได้ถึง ${dLabel(pick.ends_on)}`, `แลกได้ครั้งละไม่เกิน ${pick.max_per_order} ชิ้น`,
+    pick.max_per_shop && `ร้านละไม่เกิน ${pick.max_per_shop} ชิ้น/ปี (แลกไปแล้ว ${pick.used})`, pick.stock !== null && `เหลือ ${fmt(pick.stock)} ชิ้น`].filter(Boolean).join(' · ');
+  $('shAddr').textContent = cur.shop.address || '';
+  const why = pick.expired ? 'หมดเขตแลกของรางวัลนี้แล้ว' : out ? 'ของรางวัลหมดชั่วคราว' : !cur.can_redeem ? 'บัญชีนี้ไม่มีสิทธิ์แลกของรางวัล'
+    : left <= 0 ? 'ร้านของคุณแลกครบสิทธิ์ของรางวัลนี้แล้วในปีนี้' : cur.balance < pick.points_cost ? `คะแนนยังไม่พอ ขาดอีก ${fmt(pick.points_cost - cur.balance)} คะแนน`
+    : !cur.shop.address ? 'ร้านยังไม่มีที่อยู่จัดส่งในระบบ กรุณาติดต่อเซลส์ Michelin เพื่อเพิ่มที่อยู่ร้าน' : '';
+  $('shForm').classList.toggle('hide', !!why); $('shOk').classList.toggle('hide', !!why);
+  $('shErr').innerHTML = why ? `<div class="err">${esc(why)}</div>` : '';
+  setQty(1);
   $('sheet').classList.remove('hide');
 });
+$('qMinus').addEventListener('click', () => setQty(qty - 1));
+$('qPlus').addEventListener('click', () => setQty(qty + 1));
 $('shCancel').addEventListener('click', () => $('sheet').classList.add('hide'));
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').classList.add('hide'); });
 $('shOk').addEventListener('click', async () => {
   const b = $('shOk'); b.disabled = true; b.textContent = 'กำลังแลก...'; $('shErr').innerHTML = '';
-  try { const d = await call('redeem', { reward_id: pick.id, ship_to: $('shipTo').value }); $('sheet').classList.add('hide'); $('shipTo').value = ''; render(d); page('pMe'); }
+  try { const d = await call('redeem', { reward_id: pick.id, qty, note: $('shipNote').value }); $('sheet').classList.add('hide'); $('shipNote').value = ''; render(d); page('pMe'); }
   catch (err) { if (err.message !== 'relogin') $('shErr').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
   b.disabled = false; b.textContent = 'ยืนยันแลกของรางวัล';
 });
