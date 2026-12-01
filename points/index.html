@@ -75,6 +75,10 @@ nav button.on{color:var(--blue)}
 .qty{display:flex;align-items:center;gap:14px}.qty button{width:40px;height:40px;background:#e8edf6;color:var(--blue2);font-size:22px;line-height:1}.qty b{min-width:24px;text-align:center;font-size:18px}
 .addr{background:#f6f8fc;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
 .rc .lim{font-size:12px;color:var(--mut)}
+.hm{border-bottom:1px solid var(--line);padding-bottom:8px}
+.gl{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:14px;color:var(--mut);padding:3px 0 3px 4px}
+.gl span:last-child{color:var(--ink);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:#9aa6c0}.dot.STD{background:#4a7bd6}.dot.PREMIUM{background:#27509b}.dot.LEISURE{background:#e0b800}
 .load{text-align:center;padding:80px 20px;color:var(--mut)}
 </style>
 </head>
@@ -168,7 +172,7 @@ const fmt = n => Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits:
 const TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const dLabel = d => { const [y, m, dd] = d.split('-'); return `${+dd} ${TH[+m - 1]} ${+y + 543}`; };
 const mLabel = m => { const [y, mo] = m.split('-'); return `${TH[+mo - 1]} ${+y + 543}`; };
-const TYPE = { purchase: 'คะแนนจากยอดซื้อ', retro_purchase: 'คะแนนย้อนหลัง (ก่อนลงทะเบียน)', boost: 'คะแนนพิเศษ (Boost)', milestone: 'โบนัสถึงเป้า', redeem: 'แลกของรางวัล', redeem_refund: 'คืนคะแนน', adjust: 'ปรับคะแนน' };
+const TYPE = { milestone_x: '', purchase: 'คะแนนจากยอดซื้อ', retro_purchase: 'คะแนนย้อนหลัง (ก่อนลงทะเบียน)', boost: 'คะแนนพิเศษ (Boost)', milestone: 'โบนัสมิชชั่น', redeem: 'แลกของรางวัล', redeem_refund: 'คืนคะแนน', adjust: 'ปรับคะแนน' };
 const GRP = { STD: ['Standard Commuting', 800], PREMIUM: ['Premium Commuting', 1500], LEISURE: ['Leisure', 4000] };
 const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
@@ -244,7 +248,11 @@ function render(d) {
   $('balLbl').textContent = `คะแนนคงเหลือ ปี ${d.year + 543}`;
   $('bal').textContent = fmt(d.balance); $('earned').textContent = fmt(d.earned); $('redeemed').textContent = fmt(d.redeemed);
   $('monthly').innerHTML = d.monthly.length ? d.monthly.map(m => `<div class="r"><div>${esc(mLabel(m.month))}</div><div class="n">${fmt(m.qty)} เส้น<small>${fmt(m.value)} บาท</small></div></div>`).join('') : '<div class="empty">ยังไม่มียอดซื้อ</div>';
-  $('hist').innerHTML = d.history.length ? d.history.map(h => `<div class="r"><div>${esc(TYPE[h.type] || h.type)}${h.month ? `<small>${esc(mLabel(h.month))}</small>` : ''}</div><div class="n" style="color:${h.points < 0 ? 'var(--red)' : 'var(--ok)'}">${h.points > 0 ? '+' : ''}${fmt(h.points)}</div></div>`).join('') : '<div class="empty">ยังไม่มีคะแนนในปีนี้</div>';
+  $('hist').innerHTML = d.history.length ? d.history.map(h => h.kind === 'purchase'
+    ? `<div class="hm"><div class="r" style="border:0;padding-bottom:4px"><div><b>ยอดซื้อ ${esc(mLabel(h.month))}</b>${h.retro ? '<small>รวมคะแนนย้อนหลังก่อนลงทะเบียน</small>' : ''}</div><div class="n" style="color:var(--ok)">+${fmt(h.points)}</div></div>
+       ${h.groups.map(g => `<div class="gl"><span class="dot ${esc(g.group)}"></span><span>${esc((GRP[g.group] || [g.group])[0])} · ${fmt(g.qty)} เส้น</span><span>+${fmt(g.points)}</span></div>`).join('')}</div>`
+    : `<div class="r"><div>${esc(TYPE[h.kind] || h.kind)}<small>${esc(h.note || '')}${h.note ? ' · ' : ''}${esc(new Date(h.at).toLocaleDateString('th-TH'))}</small></div><div class="n" style="color:${h.points < 0 ? 'var(--red)' : 'var(--ok)'}">${h.points > 0 ? '+' : ''}${fmt(h.points)}</div></div>`
+  ).join('') : '<div class="empty">ยังไม่มีคะแนนในปีนี้</div>';
   const kv = [['ร้าน', d.shop.shop_name], ['รหัสลูกค้า', d.shop.customer_code], ['เบอร์มือถือ', d.shop.phone || '-'], ['บัญชี LINE', d.profile?.name || '-'],
     ['ที่อยู่จัดส่ง', d.shop.address || 'ยังไม่มี (ติดต่อเซลส์)'], ['ลงทะเบียนเมื่อ', d.shop.registered_at ? new Date(d.shop.registered_at).toLocaleDateString('th-TH', { dateStyle: 'long' }) : '-']];
   $('kv').innerHTML = kv.map(([k, v]) => `<span>${esc(k)}</span><div>${esc(v)}</div>`).join('');
