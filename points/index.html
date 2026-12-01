@@ -79,6 +79,11 @@ nav button.on{color:var(--blue)}
 .gl{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:14px;color:var(--mut);padding:3px 0 3px 4px}
 .gl span:last-child{color:var(--ink);font-weight:600}
 .dot{width:10px;height:10px;border-radius:50%;background:#9aa6c0}.dot.STD{background:#4a7bd6}.dot.PREMIUM{background:#27509b}.dot.LEISURE{background:#e0b800}
+.plat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.plat button{min-height:44px;background:#fff;border:2px solid var(--line);color:var(--ink);font-size:15px}
+.plat button.on{border-color:var(--blue);background:#eef3fc;color:var(--blue2)}
+.cmh{display:flex;justify-content:space-between;align-items:center;gap:10px}.cmh b{color:var(--blue);font-size:20px;white-space:nowrap}
+.cs{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}.cs.pending{background:#fff6b3}.cs.approved{background:#dcf3e6;color:var(--ok)}.cs.rejected{background:#fdecea;color:var(--red)}
 .load{text-align:center;padding:80px 20px;color:var(--mut)}
 </style>
 </head>
@@ -124,6 +129,8 @@ nav button.on{color:var(--blue)}
     </section>
 
     <section id="pMs" class="hide">
+      <div class="card" id="cm"></div>
+      <h2 style="margin:16px 2px 6px">มิชชั่นสะสมเส้น</h2>
       <p class="mut" style="margin:0 0 10px">สะสมจำนวนเส้นในแต่ละกลุ่มสินค้าภายในปีนี้ ถึงเป้าแล้วปลดล็อกโบนัสทันที</p>
       <div id="ms"></div>
     </section>
@@ -172,10 +179,34 @@ const fmt = n => Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits:
 const TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const dLabel = d => { const [y, m, dd] = d.split('-'); return `${+dd} ${TH[+m - 1]} ${+y + 543}`; };
 const mLabel = m => { const [y, mo] = m.split('-'); return `${TH[+mo - 1]} ${+y + 543}`; };
-const TYPE = { milestone_x: '', purchase: 'คะแนนจากยอดซื้อ', retro_purchase: 'คะแนนย้อนหลัง (ก่อนลงทะเบียน)', boost: 'คะแนนพิเศษ (Boost)', milestone: 'โบนัสมิชชั่น', redeem: 'แลกของรางวัล', redeem_refund: 'คืนคะแนน', adjust: 'ปรับคะแนน' };
+const TYPE = { milestone_x: '', purchase: 'คะแนนจากยอดซื้อ', retro_purchase: 'คะแนนย้อนหลัง (ก่อนลงทะเบียน)', boost: 'คะแนนพิเศษ (Boost)', milestone: 'โบนัสมิชชั่น', content: 'มิชชั่นคอนเทนต์', redeem: 'แลกของรางวัล', redeem_refund: 'คืนคะแนน', adjust: 'ปรับคะแนน' };
 const GRP = { STD: ['Standard Commuting', 800], PREMIUM: ['Premium Commuting', 1500], LEISURE: ['Leisure', 4000] };
 const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
+let plat = 'facebook';
+const CST = { pending: 'รอตรวจ', approved: 'อนุมัติแล้ว', rejected: 'ไม่ผ่าน' };
+function renderContent(c) {
+  if (!c || !c.is_active) { $('cm').innerHTML = '<div class="empty">มิชชั่นคอนเทนต์ปิดอยู่ชั่วคราว</div>'; return; }
+  const full = c.approved_this_month >= c.max_per_month;
+  $('cm').innerHTML = `<div class="cmh"><h2 style="margin:0">แชร์คอนเทนต์ รับคะแนน</h2><b>+${fmt(c.points)}</b></div>
+    <p class="mut" style="margin:6px 0 0">${esc(c.rules)}</p>
+    <p class="mut" style="margin:6px 0 0">ได้สิทธิ์เดือนละ ${c.max_per_month} ครั้ง · คะแนนเข้าหลังทีมงานอนุมัติ</p>
+    ${full ? '<div class="next">เดือนนี้ได้คะแนนคอนเทนต์ครบแล้ว ส่งใหม่ได้เดือนหน้า</div>' : c.pending ? '<div class="next">มีโพสต์รอตรวจอยู่ ทีมงานจะแจ้งผลเร็วๆ นี้</div>' : `
+    <div class="plat"><button type="button" data-pl="facebook" class="${plat === 'facebook' ? 'on' : ''}">Facebook</button><button type="button" data-pl="tiktok" class="${plat === 'tiktok' ? 'on' : ''}">TikTok</button></div>
+    <input id="cUrl" type="url" inputmode="url" placeholder="วางลิงก์โพสต์ เช่น https://www.tiktok.com/@ร้าน/video/..." aria-label="ลิงก์โพสต์">
+    <button class="btn" id="cSend" type="button">ส่งลิงก์ให้ทีมงานตรวจ</button><div id="cErr"></div>`}
+    ${c.submissions.length ? `<div style="margin-top:12px">${c.submissions.slice(0, 5).map(x => `<div class="r"><div>${x.platform === 'tiktok' ? 'TikTok' : 'Facebook'}<small>${esc(new Date(x.created_at).toLocaleDateString('th-TH'))}${x.review_note ? ' · ' + esc(x.review_note) : ''}</small></div><div style="text-align:right"><span class="cs ${esc(x.status)}">${esc(CST[x.status])}</span>${x.status === 'approved' ? `<small style="color:var(--ok)">+${fmt(x.points)}</small>` : ''}</div></div>`).join('')}</div>` : ''}`;
+}
+$('cm').addEventListener('click', async e => {
+  const pb = e.target.closest('[data-pl]');
+  if (pb) { plat = pb.dataset.pl; document.querySelectorAll('#cm [data-pl]').forEach(b => b.classList.toggle('on', b === pb)); return; }
+  if (e.target.id !== 'cSend') return;
+  const b = e.target, url = $('cUrl').value.trim();
+  if (!/^https:\/\//.test(url)) { $('cErr').innerHTML = '<div class="err">กรุณาวางลิงก์โพสต์ที่ขึ้นต้นด้วย https://</div>'; return; }
+  b.disabled = true; b.textContent = 'กำลังส่ง...';
+  try { render(await call('submit_content', { platform: plat, url })); page('pMs'); }
+  catch (err) { if (err.message !== 'relogin') { $('cErr').innerHTML = `<div class="err">${esc(err.message)}</div>`; b.disabled = false; b.textContent = 'ส่งลิงก์ให้ทีมงานตรวจ'; } }
+});
 function renderMissions(list) {
   $('ms').innerHTML = (list || []).map(m => {
     const [name, rate] = GRP[m.group] || [m.group, 0], tiers = m.tiers || [], qty = Math.max(0, m.qty);
@@ -258,6 +289,7 @@ function render(d) {
   $('kv').innerHTML = kv.map(([k, v]) => `<span>${esc(k)}</span><div>${esc(v)}</div>`).join('');
   $('reds').innerHTML = d.redemptions.length ? d.redemptions.map(r => `<div class="r"><div>${esc(r.name)}${r.qty > 1 ? ' x' + r.qty : ''}<small>${esc(new Date(r.at).toLocaleDateString('th-TH'))} · ${fmt(r.points)} คะแนน</small></div><div><span class="st ${esc(r.status)}">${esc(ST[r.status] || r.status)}</span></div></div>`).join('') : '<div class="empty">ยังไม่เคยแลกของรางวัล</div>';
   renderMissions(d.missions);
+  renderContent(d.content);
   view('vMain');
 }
 
