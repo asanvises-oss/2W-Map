@@ -52,7 +52,18 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .st{font-size:12px;padding:2px 8px;border-radius:99px;background:#e8edf6;white-space:nowrap}
 .st.requested{background:#fff6b3}.st.approved,.st.shipped{background:#dbe7ff}.st.delivered{background:#dcf3e6}.st.cancelled{background:#fdecea}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.kv span{color:var(--mut)}
-.soon{text-align:center;padding:28px 10px}.soon svg{width:72px;height:72px}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mh .g{font-weight:700;font-size:17px}.mh .rate{font-size:13px;color:var(--mut)}
+.mh .q{text-align:right;white-space:nowrap}.mh .q b{font-size:28px;color:var(--blue);line-height:1}
+.next{background:#f6f8fc;border-radius:12px;padding:10px 12px;margin:12px 0 4px;font-size:14px}
+.next b{color:var(--blue)}
+.pbar{height:10px;background:#e8edf6;border-radius:9px;overflow:hidden;margin-top:8px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#4a7bd6)}
+.lad{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.nd{flex:none;width:86px;text-align:center;border-radius:12px;padding:10px 4px;background:#f2f4f8;color:#8a94ab;position:relative}
+.nd svg{width:22px;height:22px;display:block;margin:0 auto 4px}
+.nd .t{font-weight:700;font-size:15px;color:inherit}.nd .bn{font-size:12px}
+.nd.done{background:var(--yel);color:#3a3200}
+.nd.nx{background:#fff;border:2px solid var(--blue);color:var(--blue2)}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav button{background:none;color:#9aa6c0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-height:52px;border-radius:0}
 nav button svg{width:24px;height:24px}
@@ -106,11 +117,8 @@ nav button.on{color:var(--blue)}
     </section>
 
     <section id="pMs" class="hide">
-      <div class="card soon">
-        <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="#dbe3f2" stroke-width="8"/><circle cx="36" cy="36" r="18" fill="none" stroke="#27509b" stroke-width="8"/><circle cx="36" cy="36" r="6" fill="#fce500"/></svg>
-        <h2 style="margin-top:10px">มิชชั่นกำลังจะมา</h2>
-        <p class="mut">สะสมยอดซื้อถึงเป้ารับคะแนนพิเศษ และช่วงโปรโมชันคะแนนคูณ จะแสดงที่หน้านี้</p>
-      </div>
+      <p class="mut" style="margin:0 0 10px">สะสมจำนวนเส้นในแต่ละกลุ่มสินค้าภายในปีนี้ ถึงเป้าแล้วปลดล็อกโบนัสทันที</p>
+      <div id="ms"></div>
     </section>
 
     <section id="pMe" class="hide">
@@ -153,6 +161,21 @@ const fmt = n => Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits:
 const TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const mLabel = m => { const [y, mo] = m.split('-'); return `${TH[+mo - 1]} ${+y + 543}`; };
 const TYPE = { purchase: 'คะแนนจากยอดซื้อ', retro_purchase: 'คะแนนย้อนหลัง (ก่อนลงทะเบียน)', boost: 'คะแนนพิเศษ (Boost)', milestone: 'โบนัสถึงเป้า', redeem: 'แลกของรางวัล', redeem_refund: 'คืนคะแนน', adjust: 'ปรับคะแนน' };
+const GRP = { STD: ['Standard Commuting', 800], PREMIUM: ['Premium Commuting', 1500], LEISURE: ['Leisure', 4000] };
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
+function renderMissions(list) {
+  $('ms').innerHTML = (list || []).map(m => {
+    const [name, rate] = GRP[m.group] || [m.group, 0], tiers = m.tiers || [], qty = Math.max(0, m.qty);
+    const nx = tiers.find(t => !t.done && qty < t.threshold), prev = [...tiers].reverse().find(t => qty >= t.threshold);
+    const base = prev ? prev.threshold : 0, pct = nx ? Math.min(100, Math.round((qty - base) / (nx.threshold - base) * 100)) : 100;
+    const got = tiers.filter(t => t.done).reduce((s, t) => s + t.bonus, 0);
+    return `<div class="card"><div class="mh"><div><div class="g">${esc(name)}</div><div class="rate">${fmt(rate)} คะแนน/เส้น · ได้โบนัสแล้ว ${fmt(got)}</div></div><div class="q"><b>${fmt(qty)}</b><div class="rate">เส้นปีนี้</div></div></div>
+      <div class="next">${nx ? `อีก <b>${fmt(nx.threshold - qty)} เส้น</b> ถึง ${fmt(nx.threshold)} เส้น รับโบนัส <b>${fmt(nx.bonus)}</b> คะแนน` : 'ปลดล็อกครบทุกขั้นแล้ว'}<div class="pbar"><i style="width:${pct}%"></i></div></div>
+      <div class="lad">${tiers.map(t => `<div class="nd ${t.done ? 'done' : nx && t.threshold === nx.threshold ? 'nx' : ''}">${t.done ? CHECK : LOCK}<div class="t">${fmt(t.threshold)}</div><div class="bn">+${fmt(t.bonus)}</div></div>`).join('')}</div></div>`;
+  }).join('') || '<div class="card empty">ยังไม่มีมิชชั่น</div>';
+  const first = document.querySelector('#ms .nd.nx'); if (first) first.parentElement.scrollLeft = first.offsetLeft - 40;
+}
 const ST = { requested: 'รอดำเนินการ', approved: 'อนุมัติแล้ว', shipped: 'จัดส่งแล้ว', delivered: 'ได้รับแล้ว', cancelled: 'ยกเลิก (คืนคะแนนแล้ว)' };
 let cur = null, pick = null, cat = 'ทั้งหมด', reqId = null;
 
@@ -174,6 +197,7 @@ function page(p) {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   ['pRw', 'pPts', 'pMs', 'pMe'].forEach(x => $(x).classList.toggle('hide', x !== p));
   window.scrollTo(0, 0);
+  if (p === 'pMs') document.querySelectorAll('#ms .nd.nx').forEach(n => n.parentElement.scrollLeft = n.offsetLeft - 40);
 }
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) page(b.dataset.p); });
 
@@ -214,6 +238,7 @@ function render(d) {
     ['ลงทะเบียนเมื่อ', d.shop.registered_at ? new Date(d.shop.registered_at).toLocaleDateString('th-TH', { dateStyle: 'long' }) : '-']];
   $('kv').innerHTML = kv.map(([k, v]) => `<span>${esc(k)}</span><div>${esc(v)}</div>`).join('');
   $('reds').innerHTML = d.redemptions.length ? d.redemptions.map(r => `<div class="r"><div>${esc(r.name)}<small>${esc(new Date(r.at).toLocaleDateString('th-TH'))} · ${fmt(r.points)} คะแนน</small></div><div><span class="st ${esc(r.status)}">${esc(ST[r.status] || r.status)}</span></div></div>`).join('') : '<div class="empty">ยังไม่เคยแลกของรางวัล</div>';
+  renderMissions(d.missions);
   view('vMain');
 }
 
