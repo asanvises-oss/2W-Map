@@ -64,8 +64,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .nd .t{font-weight:700;font-size:15px;color:inherit}.nd .bn{font-size:12px}
 .nd.done{background:var(--yel);color:#3a3200}
 .nd.nx{background:#fff;border:2px solid var(--blue);color:var(--blue2)}
-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav button{background:none;color:#9aa6c0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-height:52px;border-radius:0}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;color:#9aa6c0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;min-height:52px;border-radius:0}
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--blue)}
 .sheet{position:fixed;inset:0;background:#14213d88;display:flex;align-items:flex-end;justify-content:center;z-index:9}
@@ -84,6 +84,17 @@ nav button.on{color:var(--blue)}
 .plat button.on{border-color:var(--blue);background:#eef3fc;color:var(--blue2)}
 .cmh{display:flex;justify-content:space-between;align-items:center;gap:10px}.cmh b{color:var(--blue);font-size:20px;white-space:nowrap}
 .cs{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}.cs.pending{background:#fff6b3}.cs.approved{background:#dcf3e6;color:var(--ok)}.cs.rejected{background:#fdecea;color:var(--red)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#e8edf6;border-radius:999px;padding:4px;margin-bottom:12px}
+.seg button{min-height:40px;background:none;color:var(--blue2);font-size:14px}.seg button.on{background:#fff;box-shadow:0 1px 3px #14213d22}
+.ac .img{aspect-ratio:1;background:#fff;border-bottom:1px solid var(--line)}.ac .img img{object-fit:contain;padding:6px}
+.ft{font-size:11px;font-weight:700;background:#e8edf6;color:var(--blue2);border-radius:4px;padding:1px 6px;margin-right:4px}
+.li{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #14213d14;cursor:pointer}
+.li .cv{width:92px;height:92px;flex:none;border-radius:12px;background:linear-gradient(160deg,#27509b,#1b3a73);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.li .cv img{width:100%;height:100%;object-fit:cover}.li .cv svg{width:40px;height:40px}
+.li .t{font-weight:600;line-height:1.3}.li small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.kb{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-bottom:4px}.kb.article{background:#dbe7ff;color:var(--blue2)}.kb.video{background:#fdecea;color:var(--red)}.kb.pdf{background:#fff6b3;color:#6b5a00}
+.reader{white-space:pre-wrap;line-height:1.7;font-size:16px}
+.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-bottom:12px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .load{text-align:center;padding:80px 20px;color:var(--mut)}
 </style>
 </head>
@@ -135,6 +146,14 @@ nav button.on{color:var(--blue)}
       <div id="ms"></div>
     </section>
 
+    <section id="pLib" class="hide">
+      <div class="seg" role="tablist"><button data-lt="assets" class="on">ดาวน์โหลดสื่อ</button><button data-lt="learn">บทความ & E-learning</button></div>
+      <div id="libLoad" class="empty">กำลังโหลด...</div>
+      <div id="lAssets"><div class="chips" id="aChips"></div><div class="grid" id="aGrid"></div>
+        <p class="mut" style="margin:12px 2px">กด "บันทึกไฟล์" ระบบจะเปิดไฟล์ในเบราว์เซอร์ แตะค้างที่รูปเพื่อบันทึกลงเครื่อง โลโก้และรูปสินค้าใช้ทำสื่อโปรโมตร้านเท่านั้น กรุณาอย่าดัดแปลงโลโก้</p></div>
+      <div id="lLearn" class="hide"><div class="chips" id="lChips"></div><div id="lList"></div></div>
+    </section>
+
     <section id="pMe" class="hide">
       <div class="card"><h2>ข้อมูลร้าน</h2><div class="kv" id="kv"></div><p class="mut" style="margin:10px 0 0">ต้องการแก้ไขข้อมูลหรือที่อยู่ร้าน กรุณาติดต่อเซลส์ Michelin</p></div>
       <div class="card"><h2>รายการแลกของฉัน</h2><div id="reds"></div></div>
@@ -143,9 +162,10 @@ nav button.on{color:var(--blue)}
 </div>
 
 <nav id="nav" class="hide">
-  <button data-p="pRw" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-2-4-7-4-6-1 .6 1.6 6 1 6 1Zm0 0c2-4 7-4 6-1-.6 1.6-6 1-6 1Z"/></svg>แลกของรางวัล</button>
-  <button data-p="pPts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>คะแนน/ยอดซื้อ</button>
+  <button data-p="pRw" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-2-4-7-4-6-1 .6 1.6 6 1 6 1Zm0 0c2-4 7-4 6-1-.6 1.6-6 1-6 1Z"/></svg>แลกรางวัล</button>
+  <button data-p="pPts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>คะแนน</button>
   <button data-p="pMs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>มิชชั่น</button>
+  <button data-p="pLib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg>คลังความรู้</button>
   <button data-p="pMe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>โปรไฟล์</button>
 </nav>
 
@@ -168,6 +188,15 @@ nav button.on{color:var(--blue)}
   <button class="btn sec" id="shCancel" type="button">ปิด</button>
 </div></div>
 
+<div id="rd" class="sheet hide" role="dialog" aria-modal="true"><div>
+  <div id="rdMedia"></div>
+  <span class="kb" id="rdKind"></span>
+  <h2 id="rdTitle" style="font-size:20px;margin:4px 0"></h2>
+  <p class="mut" id="rdMeta" style="margin:0 0 10px"></p>
+  <div class="reader" id="rdBody"></div>
+  <div id="rdAct"></div>
+  <button class="btn sec" id="rdClose" type="button">ปิด</button>
+</div></div>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 {
@@ -207,6 +236,61 @@ $('cm').addEventListener('click', async e => {
   try { render(await call('submit_content', { platform: plat, url })); page('pMs'); }
   catch (err) { if (err.message !== 'relogin') { $('cErr').innerHTML = `<div class="err">${esc(err.message)}</div>`; b.disabled = false; b.textContent = 'ส่งลิงก์ให้ทีมงานตรวจ'; } }
 });
+// ---------- คลังความรู้ ----------
+let lib = null, aCat = 'ทั้งหมด', lCat = 'ทั้งหมด';
+const KIND = { article: 'บทความ', video: 'วิดีโอ / E-learning', pdf: 'เอกสาร PDF' };
+const ICON = { article: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>', pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 3h9l3 3v15H6z"/><path d="M9 15h6"/></svg>' };
+const fsize = b => !b ? '' : b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
+const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m && m[1]; };
+const openExt = url => { if (!/^https:\/\//i.test(url)) return; try { liff.openWindow({ url, external: true }); } catch { location.href = url; } };
+async function loadLib() {
+  if (lib) return;
+  try { lib = await call('library'); } catch (err) { if (err.message !== 'relogin') $('libLoad').innerHTML = `<div class="err">${esc(err.message)}</div>`; return; }
+  $('libLoad').classList.add('hide'); renderAssets(); renderLearn();
+}
+const chips = (el, list, curCat) => { $(el).innerHTML = ['ทั้งหมด', ...new Set(list.map(x => x.category))].map(c => `<button data-c="${esc(c)}" class="${c === curCat ? 'on' : ''}">${esc(c)}</button>`).join(''); };
+function renderAssets() {
+  chips('aChips', lib.assets, aCat);
+  const list = lib.assets.filter(a => aCat === 'ทั้งหมด' || a.category === aCat);
+  $('aGrid').innerHTML = list.length ? list.map(a => `<div class="rc ac"><div class="img">${a.file_type === 'image' ? `<img src="${esc(a.file_url)}" alt="${esc(a.title)}" loading="lazy">` : `<div class="li" style="box-shadow:none;margin:0;padding:0"><div class="cv">${ICON[a.file_type === 'video' ? 'video' : 'pdf']}</div></div>`}</div>
+    <div class="b"><div class="t">${esc(a.title)}</div><div class="p"><span class="ft">${esc(a.file_type.toUpperCase())}</span>${esc(fsize(a.size_bytes))}</div>${a.note ? `<div class="lim">${esc(a.note)}</div>` : ''}
+    <button data-u="${esc(a.file_url)}">บันทึกไฟล์</button></div></div>`).join('') : '<div class="empty" style="grid-column:1/-1">ยังไม่มีสื่อให้ดาวน์โหลด</div>';
+}
+function renderLearn() {
+  chips('lChips', lib.items, lCat);
+  const list = lib.items.filter(i => lCat === 'ทั้งหมด' || i.category === lCat);
+  $('lList').innerHTML = list.length ? list.map(i => `<div class="li" data-id="${i.id}" role="button" tabindex="0"><div class="cv">${i.cover_url ? `<img src="${esc(i.cover_url)}" alt="" loading="lazy">` : ICON[i.kind]}</div>
+    <div><span class="kb ${esc(i.kind)}">${esc(KIND[i.kind])}</span><div class="t">${esc(i.title)}</div><small>${esc(i.summary || '')}</small>
+    <small>${esc(dLabel(i.published_on))}${i.duration_min ? ` · ${i.duration_min} นาที` : ''}</small></div></div>`).join('') : '<div class="empty">ยังไม่มีบทความ</div>';
+}
+document.querySelector('.seg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+  $('lAssets').classList.toggle('hide', b.dataset.lt !== 'assets'); $('lLearn').classList.toggle('hide', b.dataset.lt !== 'learn');
+});
+$('aChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { aCat = b.dataset.c; renderAssets(); } });
+$('lChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lCat = b.dataset.c; renderLearn(); } });
+$('aGrid').addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (b) openExt(b.dataset.u); });
+function openItem(id) {
+  const i = lib.items.find(x => String(x.id) === String(id)); if (!i) return;
+  const yt = ytId(i.video_url);
+  $('rdMedia').innerHTML = yt ? `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${esc(yt)}" title="${esc(i.title)}" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
+    : i.cover_url ? `<div class="vid" style="background:#e8edf6"><img src="${esc(i.cover_url)}" alt="" style="width:100%;height:100%;object-fit:cover"></div>` : '';
+  $('rdKind').className = 'kb ' + i.kind; $('rdKind').textContent = KIND[i.kind];
+  $('rdTitle').textContent = i.title; $('rdMeta').textContent = [dLabel(i.published_on), i.duration_min && i.duration_min + ' นาที', i.category].filter(Boolean).join(' · ');
+  $('rdBody').textContent = i.body || i.summary || '';
+  const ext = (!yt && i.video_url) ? i.video_url : i.file_url;
+  $('rdAct').innerHTML = ext ? `<button class="btn" type="button" data-u="${esc(ext)}">${i.file_url ? 'เปิดเอกสาร' : 'ดูวิดีโอ'}</button>` : '';
+  $('rd').classList.remove('hide');
+}
+$('lList').addEventListener('click', e => { const c = e.target.closest('.li'); if (c) openItem(c.dataset.id); });
+$('lList').addEventListener('keydown', e => { const c = e.target.closest('.li'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openItem(c.dataset.id); } });
+$('rdAct').addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (b) openExt(b.dataset.u); });
+const closeRd = () => { $('rd').classList.add('hide'); $('rdMedia').innerHTML = ''; };
+$('rdClose').addEventListener('click', closeRd);
+$('rd').addEventListener('click', e => { if (e.target === $('rd')) closeRd(); });
+
 function renderMissions(list) {
   $('ms').innerHTML = (list || []).map(m => {
     const [name, rate] = GRP[m.group] || [m.group, 0], tiers = m.tiers || [], qty = Math.max(0, m.qty);
@@ -240,8 +324,9 @@ const pic = w => w.image_url ? `<img src="${esc(w.image_url)}" alt="${esc(w.name
 const view = v => { ['vLoad', 'vLink', 'vMain'].forEach(x => $(x).classList.toggle('hide', x !== v)); $('nav').classList.toggle('hide', v !== 'vMain'); };
 function page(p) {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
-  ['pRw', 'pPts', 'pMs', 'pMe'].forEach(x => $(x).classList.toggle('hide', x !== p));
+  ['pRw', 'pPts', 'pMs', 'pLib', 'pMe'].forEach(x => $(x).classList.toggle('hide', x !== p));
   window.scrollTo(0, 0);
+  if (p === 'pLib') loadLib();
   if (p === 'pMs') document.querySelectorAll('#ms .nd.nx').forEach(n => n.parentElement.scrollLeft = n.offsetLeft - 40);
 }
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) page(b.dataset.p); });
