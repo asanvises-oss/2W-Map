@@ -40,9 +40,18 @@ button:disabled{opacity:.5}
 
   <div id="vLink" class="card hide">
     <h2>ลงทะเบียนร้านค้า</h2>
-    <p class="mut">กรอกรหัสลูกค้า 8 หลักที่ได้รับจาก Michelin เพื่อเชื่อมบัญชี LINE กับร้านของคุณ ทำครั้งแรกครั้งเดียว</p>
-    <form id="fLink"><input id="code" inputmode="numeric" maxlength="8" placeholder="00000000" autocomplete="off" aria-label="รหัสลูกค้า 8 หลัก">
-    <button id="btnLink" type="submit">ลงทะเบียน</button></form>
+    <form id="fPhone">
+      <p class="mut">กรอกเบอร์มือถือที่ลงทะเบียนร้านไว้กับ Michelin ระบบจะส่งรหัส OTP ไปที่เบอร์นี้ ทำครั้งแรกครั้งเดียว</p>
+      <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="08xxxxxxxx" autocomplete="tel" aria-label="เบอร์มือถือ">
+      <button id="btnPhone" type="submit">ขอรหัส OTP</button>
+    </form>
+    <form id="fOtp" class="hide">
+      <p class="mut">กรอกรหัส 6 หลักที่ส่งไปที่ <b id="masked"></b> รหัสใช้ได้ 5 นาที</p>
+      <p id="testNote" class="mut hide" style="background:#fff6b3;padding:8px 10px;border-radius:8px">โหมดทดสอบ: ยังไม่ส่ง SMS จริง ดูรหัสได้ในหลังบ้าน แท็บร้านค้าและคะแนน</p>
+      <input id="otp" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" aria-label="รหัส OTP">
+      <button id="btnOtp" type="submit">ยืนยัน</button>
+      <button id="btnBack" type="button" style="background:#e8edf6;color:var(--blue2)">เปลี่ยนเบอร์ / ขอรหัสใหม่</button>
+    </form>
     <div id="linkErr"></div>
   </div>
 
@@ -88,16 +97,31 @@ function render(d) {
   view('vMain');
 }
 
-$('code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8); });
-$('fLink').addEventListener('submit', async e => {
+let reqId = null;
+const errBox = t => { $('linkErr').innerHTML = t ? `<div class="err">${esc(t)}</div>` : ''; };
+const digits = (id, n) => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, n); });
+digits('phone', 10); digits('otp', 6);
+async function busy(btn, label, fn) {
+  const t = btn.textContent; btn.disabled = true; btn.textContent = label; errBox('');
+  try { await fn(); } catch (err) { if (err.message !== 'relogin') errBox(err.message); }
+  btn.disabled = false; btn.textContent = t;
+}
+$('fPhone').addEventListener('submit', e => {
   e.preventDefault();
-  const code = $('code').value; $('linkErr').innerHTML = '';
-  if (code.length !== 8) { $('linkErr').innerHTML = '<div class="err">กรุณากรอกรหัส 8 หลัก</div>'; return; }
-  $('btnLink').disabled = true; $('btnLink').textContent = 'กำลังลงทะเบียน...';
-  try { render(await call('link', { customer_code: code })); }
-  catch (err) { if (err.message !== 'relogin') $('linkErr').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
-  $('btnLink').disabled = false; $('btnLink').textContent = 'ลงทะเบียน';
+  if ($('phone').value.length !== 10) return errBox('กรุณากรอกเบอร์มือถือ 10 หลัก');
+  busy($('btnPhone'), 'กำลังส่งรหัส...', async () => {
+    const d = await call('request_otp', { phone: $('phone').value });
+    reqId = d.request_id; $('masked').textContent = d.masked;
+    $('testNote').classList.toggle('hide', !d.test_mode);
+    $('fPhone').classList.add('hide'); $('fOtp').classList.remove('hide'); $('otp').value = ''; $('otp').focus();
+  });
 });
+$('fOtp').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('otp').value.length !== 6) return errBox('กรุณากรอกรหัส 6 หลัก');
+  busy($('btnOtp'), 'กำลังตรวจสอบ...', async () => render(await call('verify_otp', { request_id: reqId, code: $('otp').value })));
+});
+$('btnBack').addEventListener('click', () => { reqId = null; errBox(''); $('fOtp').classList.add('hide'); $('fPhone').classList.remove('hide'); });
 
 (async () => {
   try {
