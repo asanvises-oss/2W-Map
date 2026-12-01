@@ -30,6 +30,16 @@ button:disabled{opacity:.5}
 .err{background:#fdecea;color:#b42318;padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
 .load{text-align:center;padding:60px 20px;color:var(--mut)}
 .hide{display:none}
+.rw{padding:12px 0;border-bottom:1px solid var(--line)}.rw:last-child{border:0}
+.rw .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.rw .nm{font-weight:600}.rw small{display:block;color:var(--mut);font-size:13px}
+.rw .pt{white-space:nowrap;font-weight:700;color:var(--blue)}
+.bar{height:6px;background:#e8edf6;border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--yel)}
+.rw button{margin-top:8px;min-height:40px;font-size:15px}
+.st{font-size:12px;padding:2px 8px;border-radius:99px;background:#e8edf6;white-space:nowrap}
+.st.requested{background:#fff6b3}.st.approved,.st.shipped{background:#dbe7ff}.st.delivered{background:#dcf3e6}.st.cancelled{background:#fdecea}
+.sheet{position:fixed;inset:0;background:#14213d88;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet>div{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:20px 18px 28px}
+textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:10px;min-height:80px}
 .empty{text-align:center;color:var(--mut);padding:10px 0;font-size:14px}
 </style>
 </head>
@@ -62,9 +72,19 @@ button:disabled{opacity:.5}
     <div class="card"><h2>ยอดซื้อรายเดือน</h2><div id="monthly"></div></div>
     <div class="card"><h2>ประวัติคะแนน</h2><div id="hist"></div></div>
     <div class="card"><h2>ของรางวัล</h2><div id="rewards"></div></div>
+    <div class="card"><h2>รายการแลกของฉัน</h2><div id="reds"></div></div>
   </div>
 </div>
 
+<div id="sheet" class="sheet hide" role="dialog" aria-modal="true"><div>
+  <h2 id="shTitle"></h2>
+  <p class="mut" id="shSub"></p>
+  <label class="mut" for="shipTo">ที่อยู่จัดส่ง / หมายเหตุ (ถ้าไม่กรอก ทีมงานจะติดต่อกลับตามเบอร์ที่ลงทะเบียน)</label>
+  <textarea id="shipTo" maxlength="500"></textarea>
+  <div id="shErr"></div>
+  <button id="shOk">ยืนยันแลกของรางวัล</button>
+  <button id="shCancel" type="button" style="background:#e8edf6;color:var(--blue2)">ยกเลิก</button>
+</div></div>
 <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 {
@@ -93,11 +113,32 @@ function render(d) {
   $('bal').textContent = fmt(d.balance); $('earned').textContent = fmt(d.earned); $('redeemed').textContent = fmt(d.redeemed);
   $('monthly').innerHTML = d.monthly.length ? d.monthly.map(m => `<div class="r"><div>${esc(mLabel(m.month))}</div><div class="n">${fmt(m.qty)} เส้น<small>${fmt(m.value)} บาท</small></div></div>`).join('') : '<div class="empty">ยังไม่มียอดซื้อ</div>';
   $('hist').innerHTML = d.history.length ? d.history.map(h => `<div class="r"><div>${esc(TYPE[h.type] || h.type)}${h.month ? ` <small>${esc(mLabel(h.month))}</small>` : ''}</div><div class="n" style="color:${h.points < 0 ? '#b42318' : 'var(--ok)'}">${h.points > 0 ? '+' : ''}${fmt(h.points)}</div></div>`).join('') : '<div class="empty">ยังไม่มีคะแนนในปีนี้</div>';
-  $('rewards').innerHTML = d.rewards.length ? d.rewards.map(w => `<div class="r"><div>${esc(w.name)}<small>${esc(w.description || '')}</small></div><div class="n">${fmt(w.points_cost)} คะแนน${d.balance >= w.points_cost ? '<span class="pill">แลกได้</span>' : ''}</div></div>`).join('') : '<div class="empty">ของรางวัลจะเปิดให้แลกเร็วๆ นี้</div>';
+  cur = d;
+  $('rewards').innerHTML = d.rewards.length ? d.rewards.map(w => {
+    const pct = Math.min(100, Math.round(d.balance / w.points_cost * 100)), ok = d.balance >= w.points_cost, out = w.stock !== null && w.stock <= 0;
+    return `<div class="rw"><div class="h"><div><span class="nm">${esc(w.name)}</span><small>${esc(w.description || '')}${w.value_thb ? ` · มูลค่า ${fmt(w.value_thb)} บาท` : ''}</small></div><div class="pt">${fmt(w.points_cost)}</div></div>
+      ${out ? '<small>ของหมดชั่วคราว</small>' : ok ? (d.can_redeem ? `<button class="redeem" data-id="${w.id}">แลกเลย</button>` : '<small>บัญชีนี้ไม่มีสิทธิ์แลก</small>') : `<div class="bar"><i style="width:${pct}%"></i></div><small>ขาดอีก ${fmt(w.points_cost - d.balance)} คะแนน</small>`}</div>`;
+  }).join('') : '<div class="empty">ยังไม่มีของรางวัล</div>';
+  const ST = { requested: 'รอดำเนินการ', approved: 'อนุมัติแล้ว', shipped: 'จัดส่งแล้ว', delivered: 'ได้รับแล้ว', cancelled: 'ยกเลิก (คืนคะแนนแล้ว)' };
+  $('reds').innerHTML = d.redemptions.length ? d.redemptions.map(r => `<div class="r"><div>${esc(r.name)}<small>${esc(new Date(r.at).toLocaleDateString('th-TH'))} · ${fmt(r.points)} คะแนน</small></div><div><span class="st ${esc(r.status)}">${esc(ST[r.status] || r.status)}</span></div></div>`).join('') : '<div class="empty">ยังไม่เคยแลกของรางวัล</div>';
   view('vMain');
 }
 
-let reqId = null;
+let reqId = null, cur = null, pick = null;
+$('rewards').addEventListener('click', e => {
+  const b = e.target.closest('.redeem'); if (!b) return;
+  pick = cur.rewards.find(w => String(w.id) === b.dataset.id); if (!pick) return;
+  $('shTitle').textContent = 'แลก ' + pick.name;
+  $('shSub').textContent = `ใช้ ${fmt(pick.points_cost)} คะแนน · คงเหลือหลังแลก ${fmt(cur.balance - pick.points_cost)} คะแนน`;
+  $('shErr').innerHTML = ''; $('sheet').classList.remove('hide');
+});
+$('shCancel').addEventListener('click', () => $('sheet').classList.add('hide'));
+$('shOk').addEventListener('click', async () => {
+  const b = $('shOk'); b.disabled = true; b.textContent = 'กำลังแลก...'; $('shErr').innerHTML = '';
+  try { const d = await call('redeem', { reward_id: pick.id, ship_to: $('shipTo').value }); $('sheet').classList.add('hide'); $('shipTo').value = ''; render(d); $('reds').scrollIntoView({ behavior: 'smooth' }); }
+  catch (err) { if (err.message !== 'relogin') $('shErr').innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+  b.disabled = false; b.textContent = 'ยืนยันแลกของรางวัล';
+});
 const errBox = t => { $('linkErr').innerHTML = t ? `<div class="err">${esc(t)}</div>` : ''; };
 const digits = (id, n) => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, n); });
 digits('phone', 10); digits('otp', 6);
