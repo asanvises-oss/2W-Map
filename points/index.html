@@ -441,6 +441,11 @@ $('btnBack').addEventListener('click', () => { reqId = null; errBox(''); $('fOtp
     await liff.init({ liffId: LIFF_ID });
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     render(await call('me'));
+    // เปิดหน้าตามปุ่ม Rich menu: ?tab=rewards|points|missions|library|profile
+    const qs = new URLSearchParams(location.search), st = new URLSearchParams((qs.get('liff.state') || '').replace(/^[^?]*\?/, ''));
+    const TAB = { rewards: 'pRw', points: 'pPts', missions: 'pMs', library: 'pLib', profile: 'pMe' };
+    const t = TAB[qs.get('tab') || st.get('tab')];
+    if (t && !$('vMain').classList.contains('hide')) page(t);
   } catch (err) {
     if (err.message !== 'relogin') $('vLoad').innerHTML = `<div class="err">โหลดไม่สำเร็จ: ${esc(err.message)}</div>`;
   }
